@@ -16,7 +16,7 @@ The helper script `make_album.py` (kept on the bot's box at `/workspace/gallery/
 
 ## Embed snippet (Chabad Suite Embed block)
 
-    <div class="cc-gallery" data-base="https://rabbi-cmd.github.io/chai-center-photos/2026/singalong-2026-11-13/" data-count="68" data-title="Pre Shabbat Sing Along" data-date="November 13, 2026"></div>
+    <div class="cc-gallery" data-base="https://rabbi-cmd.github.io/chai-center-photos/2026/singalong-2026-11-13/" data-count="65" data-title="Pre Shabbat Sing Along" data-date="November 13, 2026"></div>
     <script src="https://rabbi-cmd.github.io/chai-center-photos/gallery.js?v=1"></script>
 
 Change `data-base`, `data-count`, `data-title`, `data-date` per album. Several galleries can share one page; `gallery.js` renders every `.cc-gallery` element and shares one lightbox. When `gallery.js` changes, bump `?v=` in the snippets to bust caches.
