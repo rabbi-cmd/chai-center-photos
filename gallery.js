@@ -159,6 +159,9 @@
     var n = parseInt(root.getAttribute('data-count'), 10) || 0;
     if (!base || !n) { return; }
     if (base.charAt(base.length - 1) !== '/') { base += '/'; }
+    // albums that lost photos after the embed was written: never request past the real count
+    var MAX = { '2026/singalong-2026-11-13/': 65 };
+    for (var k in MAX) { if (MAX.hasOwnProperty(k) && base.slice(-k.length) === k && n > MAX[k]) { n = MAX[k]; } }
     root.setAttribute('data-ready', '1');
     var g = { base: base, n: n, title: root.getAttribute('data-title') || 'Photos' };
     var date = root.getAttribute('data-date') || '';
