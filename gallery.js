@@ -153,6 +153,24 @@
     if (lastFocus && lastFocus.focus) { lastFocus.focus(); }
   }
 
+  function loadFocus(u, done) {
+    var finished = false;
+    function end(v) { if (!finished) { finished = true; done(v); } }
+    var timer = setTimeout(function () { end(null); }, 2500);
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', u, true);
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4) { return; }
+        clearTimeout(timer);
+        var v = null;
+        if (x.status === 200) { try { v = JSON.parse(x.responseText); } catch (e) { v = null; } }
+        end(v);
+      };
+      x.send();
+    } catch (e) { clearTimeout(timer); end(null); }
+  }
+
   function render(root) {
     if (root.getAttribute('data-ready')) { return; }
     var base = root.getAttribute('data-base') || '';
@@ -175,6 +193,7 @@
 
     var grid = el('ul', 'ccg-grid');
     var frag = document.createDocumentFragment();
+    var thumbs = [];
     for (var i = 0; i !== n; i++) {
       var li = el('li', 'ccg-item');
       var a = el('a');
@@ -186,11 +205,24 @@
       im.decoding = 'async';
       im.alt = g.title + ' photo ' + (i + 1);
       im.onload = function () { this.className = 'ccg-in'; };
-      im.src = base + 'thumbs/' + pad(i);
+      thumbs.push(im);
       a.appendChild(im); li.appendChild(a); frag.appendChild(li);
     }
     grid.appendChild(frag);
     root.appendChild(grid);
+    /* Square tiles crop each photo around its focal point (focus.json, made by make_album.py with face detection)
+       so faces are never cut off. Thumbnails wait for it (at most 2.5 s); without it they crop from the centre. */
+    var started = false;
+    function startThumbs(focus) {
+      if (started) { return; }
+      started = true;
+      for (var j = 0; j !== thumbs.length; j++) {
+        var f = focus && focus[String(j + 1)];
+        if (f && f.length === 2) { thumbs[j].style.objectPosition = f[0] + '% ' + f[1] + '%'; }
+        thumbs[j].src = base + 'thumbs/' + pad(j);
+      }
+    }
+    loadFocus(base + 'focus.json', startThumbs);
     grid.addEventListener('click', function (e) {
       var a = e.target.closest ? e.target.closest('a[data-i]') : null;
       if (!a) { return; }
